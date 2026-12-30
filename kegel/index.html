@@ -443,6 +443,10 @@ button { font-family: inherit; }
 .player.is-paused .pulse { animation: none; filter: saturate(0.55); opacity: 0.9; }
 .player.is-paused .phase-label { letter-spacing: 2px; }
 
+/* 跟练时由脚本逐帧驱动圆圈的缩放：整个收缩/放松过程缓慢、连续地变大变小 */
+.player.is-live .pulse { transition: background 0.45s, box-shadow 0.45s; will-change: transform; }
+.player.is-live .halo { transition: opacity 0.4s; will-change: transform; }
+
 @keyframes breathe {
   0%, 100% { transform: scale(0.75); }
   50% { transform: scale(0.83); }
@@ -1007,6 +1011,131 @@ details p { margin-top: 10px; font-size: 13.5px; color: var(--ink-2); line-heigh
 .row-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
 .row-actions .btn { padding: 11px 20px; font-size: 14px; }
 
+/* ================= 训练计划 ================= */
+.plan-card { margin-top: 20px; padding: 22px 24px 20px; }
+
+.plan-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.plan-head h3 { font-size: 17px; }
+
+.plan-tabs {
+  display: inline-flex;
+  flex: none;
+  padding: 4px;
+  gap: 2px;
+  border-radius: 999px;
+  background: #f1f8f6;
+}
+
+.plan-tabs button {
+  border: none;
+  background: transparent;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.plan-tabs button.is-active { background: #fff; color: var(--primary-700); box-shadow: var(--shadow-sm); }
+
+.plan-intro-text { margin-top: 2px; max-width: 680px; }
+
+.plan-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+
+.plan-opt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 16px 18px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--line);
+  background: #f6fbfa;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s, transform 0.15s;
+}
+
+.plan-opt:hover { background: #fff; border-color: #cde9e3; box-shadow: var(--shadow-sm); }
+.plan-opt:active { transform: scale(0.99); }
+.plan-opt strong { font-size: 14.5px; color: var(--ink); }
+.plan-opt span { font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+.plan-opt em { margin-top: 6px; font-style: normal; font-size: 12.5px; font-weight: 700; color: var(--primary-700); }
+
+.plan-progress-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+.plan-progress-top strong { font-size: 15px; }
+.plan-progress-top strong b { font-size: 22px; color: var(--primary-700); }
+.plan-progress .bar-fg { transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+
+.plan-today {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, #eef9f6, #ffffff);
+  border: 1px solid #d9efe9;
+}
+
+.plan-today.is-done { background: linear-gradient(135deg, #eefaf3, #ffffff); border-color: #cfeedd; }
+.plan-today-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.plan-today-text .eyebrow { margin-bottom: 0; }
+.plan-today-text strong { font-size: 15.5px; }
+.plan-today-text small { font-size: 12px; color: var(--muted); }
+.plan-today .btn { padding: 11px 20px; font-size: 14px; min-width: 0; flex: none; }
+
+.plan-phase { margin-top: 12px; }
+
+.plan-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 6px; margin-top: 14px; }
+
+.plan-cell {
+  display: grid;
+  place-items: center;
+  height: 32px;
+  border-radius: 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+  background: #f3f9f7;
+  border: 1.5px solid transparent;
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-cell.is-done { background: var(--primary); color: #fff; }
+.plan-cell.is-missed { background: #fff4ef; color: #d08a6a; }
+.plan-cell.is-today { border-color: var(--primary-700); box-shadow: 0 0 0 3px rgba(47, 158, 143, 0.16); color: var(--primary-700); }
+.plan-cell.is-today.is-done { color: #fff; }
+
+.plan-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.plan-foot-actions { display: inline-flex; gap: 4px; }
+
+.plan-done {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--warm-050);
+  border: 1px solid #ffe2c2;
+}
+
+.plan-done strong { font-size: 15px; }
+.plan-done small { display: block; margin-top: 2px; color: var(--muted); font-size: 12.5px; }
+.plan-done .btn { padding: 11px 20px; font-size: 14px; min-width: 0; }
+
+/* 提示音量 */
+.vol-ctrl { display: flex; align-items: center; gap: 10px; }
+.vol-ctrl input[type="range"] { width: 132px; accent-color: var(--primary); cursor: pointer; }
+.btn-mini { padding: 8px 14px; font-size: 13px; }
+
 /* ================= 页脚 ================= */
 .site-footer { text-align: center; padding: 40px 10px 8px; font-size: 12.5px; color: var(--muted); }
 .site-footer p + p { margin-top: 4px; }
@@ -1268,6 +1397,12 @@ body.modal-open { overflow: hidden; }
 
   .row { flex-wrap: wrap; }
 
+  .plan-options { grid-template-columns: 1fr; }
+  .plan-today { flex-direction: column; align-items: stretch; gap: 10px; }
+  .plan-today .btn { width: 100%; }
+  .plan-grid { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; }
+  .plan-cell { height: 28px; border-radius: 8px; font-size: 10.5px; }
+
   .site-footer { padding-bottom: 0; }
 
   .toast-root { bottom: 92px; }
@@ -1377,6 +1512,7 @@ input, .row input[type="text"], .row input[type="time"], .form-grid input {
             <div class="hero-chips">
               <span class="chip" id="chipStreak">🔥 连续 0 天</span>
               <span class="chip" id="chipToday">今日 0 / 1 次</span>
+              <span class="chip" id="chipPlan" hidden></span>
             </div>
           </div>
           <div class="goal-ring" aria-label="今日目标进度">
@@ -1389,6 +1525,21 @@ input, .row input[type="text"], .row input[type="time"], .form-grid input {
               <span>今日目标</span>
             </div>
           </div>
+        </div>
+
+        <!-- 训练计划：30 天 / 90 天 -->
+        <div class="card plan-card" id="planCard">
+          <div class="plan-head">
+            <div>
+              <p class="eyebrow">训练计划</p>
+              <h3 id="planTitle">30 天 / 90 天计划</h3>
+            </div>
+            <div class="plan-tabs" id="planTabs" role="group" aria-label="选择训练计划">
+              <button type="button" data-plan="30">30 天</button>
+              <button type="button" data-plan="90">90 天</button>
+            </div>
+          </div>
+          <div id="planBody"></div>
         </div>
 
         <div class="train-grid">
@@ -1447,7 +1598,7 @@ input, .row input[type="text"], .row input[type="time"], .form-grid input {
               <span class="muted small">点击切换</span>
             </div>
             <div class="preset-list" id="presetList"></div>
-            <p class="hint">新手建议从「入门」开始，每周 4–6 次，等 3 秒收缩变轻松了，再慢慢加时间。</p>
+            <p class="hint">新手建议从「入门」开始，或直接选上面的 30 天计划跟着练；等 3 秒收缩变轻松了，再慢慢加时间。</p>
           </div>
         </div>
       </section>
@@ -1638,12 +1789,22 @@ input, .row input[type="text"], .row input[type="time"], .form-grid input {
           <div class="row">
             <div class="row-text">
               <span>提示音</span>
-              <small>收缩、放松切换时轻轻响一声</small>
+              <small>收缩、放松切换时响一声</small>
             </div>
             <label class="switch">
               <input type="checkbox" id="setSound"/>
               <span class="switch-track"></span>
             </label>
+          </div>
+          <div class="row">
+            <div class="row-text">
+              <span>提示音量</span>
+              <small id="volVal">80%</small>
+            </div>
+            <div class="vol-ctrl">
+              <input type="range" id="setVolume" min="0" max="100" step="5" value="80" aria-label="提示音量"/>
+              <button type="button" class="btn soft btn-mini" id="btnTestSound">试听</button>
+            </div>
           </div>
           <div class="row">
             <div class="row-text">
@@ -1767,15 +1928,24 @@ input, .row input[type="text"], .row input[type="time"], .form-grid input {
     { id: 'basic', name: '基础 · 稳定节奏', desc: '建立每日习惯的温柔节奏', tag: '日常', contract: 4, relax: 6, reps: 10, sets: 3, rest: 15, prepare: 4 },
     { id: 'advanced', name: '进阶 · 强化耐力', desc: '让收缩更持久、更稳定', tag: '进阶', contract: 6, relax: 6, reps: 12, sets: 3, rest: 15, prepare: 4 },
     { id: 'endurance', name: '耐力 · 慢收慢放', desc: '强化持续控制力', tag: '挑战', contract: 10, relax: 10, reps: 8, sets: 3, rest: 20, prepare: 4 },
-    { id: 'quick', name: '快收 · 快速反应', desc: '快速收缩与完全放松', tag: '技巧', contract: 1, relax: 2, reps: 15, sets: 3, rest: 15, prepare: 3 }
+    { id: 'quick', name: '快收快放 · 快速脉冲', desc: '收紧 1 秒、立刻松开 1 秒，练的是反应速度', tag: '快收', contract: 1, relax: 1, reps: 20, sets: 3, rest: 20, prepare: 4 },
+    {
+      id: 'mixed', name: '快慢结合 · 慢收 + 快收', desc: '先 8 次慢收打底，再来 10 次快收收尾', tag: '组合',
+      contract: 5, relax: 5, reps: 8, sets: 3, rest: 20, prepare: 4,
+      blocks: [
+        { label: '慢收', contract: 5, relax: 5, reps: 8 },
+        { label: '快收', contract: 1, relax: 1, reps: 10 }
+      ]
+    }
   ];
 
   const DEFAULT_STATE = {
     version: 1,
     profile: { name: '', gender: 'female' },
-    settings: { sound: true, vibrate: true, dailyTarget: 1, reminderOn: false, reminderTime: '20:00', lastReminderDate: '' },
+    settings: { sound: true, volume: 80, vibrate: true, dailyTarget: 1, reminderOn: false, reminderTime: '20:00', lastReminderDate: '' },
     custom: null,
     activePresetId: 'beginner',
+    plan: { id: null, startDate: '' },
     history: []
   };
 
@@ -1797,7 +1967,39 @@ input, .row input[type="text"], .row input[type="time"], .form-grid input {
   }
 
   function totalSeconds(p) {
-    return (p.prepare || 0) + p.sets * p.reps * (p.contract + p.relax) + Math.max(0, p.sets - 1) * p.rest;
+    const perSet = presetBlocks(p).reduce((a, b) => a + b.reps * (b.contract + b.relax), 0);
+    return (p.prepare || 0) + p.sets * perSet + Math.max(0, p.sets - 1) * (p.rest || 0);
+  }
+
+  /* 课程可以只有一段节奏，也可以由多段组成（如「慢收 + 快收」组合） */
+  function presetBlocks(p) {
+    if (Array.isArray(p.blocks) && p.blocks.length) return p.blocks;
+    return [{ contract: p.contract, relax: p.relax, reps: p.reps }];
+  }
+
+  function presetMeta(p) {
+    const blocks = presetBlocks(p);
+    if (blocks.length > 1) {
+      return blocks.map((b) => `${b.label || ''} ${b.contract} 秒 × ${b.reps} 次`.trim()).join(' + ') + ` · ${p.sets} 组`;
+    }
+    return `${p.contract} 秒收缩 / ${p.relax} 秒放松 · ${p.reps} 次 × ${p.sets} 组`;
+  }
+
+  function repPlanText(p) {
+    const blocks = presetBlocks(p);
+    if (blocks.length > 1) return `共 ${p.sets} 组 · 每组 ${blocks.map((b) => b.reps + (b.label ? ' ' + b.label : '')).join(' + ')}`;
+    return `共 ${p.sets} 组 · ${p.reps} 次 / 组`;
+  }
+
+  function repShort(p) {
+    const blocks = presetBlocks(p);
+    if (blocks.length > 1) return blocks.map((b) => `${b.reps} ${b.label || ''}`.trim()).join(' + ');
+    return `${p.reps} 次 / 组`;
+  }
+
+  function easeInOutSine(t) {
+    const x = Math.min(1, Math.max(0, t));
+    return 0.5 - 0.5 * Math.cos(Math.PI * x);
   }
 
   function clampInt(v, min, max, def) {
@@ -1816,6 +2018,7 @@ input, .row input[type="text"], .row input[type="time"], .form-grid input {
   let session = null;
   let calMonth = null;
   let audioCtx = null;
+  let masterGain = null;
   let confirmResolve = null;
   let remindTimer = null;
 
@@ -1851,6 +2054,7 @@ input, .row input[type="text"], .row input[type="time"], .form-grid input {
       },
       settings: {
         sound: data.settings?.sound !== false,
+        volume: clampInt(data.settings?.volume, 0, 100, 80),
         vibrate: data.settings?.vibrate !== false,
         dailyTarget: clampInt(data.settings?.dailyTarget, 1, 6, 1),
         reminderOn: !!data.settings?.reminderOn,
@@ -1859,8 +2063,16 @@ input, .row input[type="text"], .row input[type="time"], .form-grid input {
       },
       custom,
       activePresetId: typeof data.activePresetId === 'string' ? data.activePresetId : 'beginner',
+      plan: normalizePlan(data.plan),
       history: Array.isArray(data.history) ? data.history.filter((r) => r && r.date && r.ts) : []
     };
+  }
+
+  function normalizePlan(plan) {
+    const p = plan && typeof plan === 'object' ? plan : {};
+    const id = p.id === '30' || p.id === '90' ? p.id : null;
+    const startDate = /^\d{4}-\d{2}-\d{2}$/.test(p.startDate || '') ? p.startDate : '';
+    return id && startDate ? { id, startDate } : { id: null, startDate: '' };
   }
 
   function loadState() {
@@ -1944,26 +2156,71 @@ input, .row input[type="text"], .row input[type="time"], .form-grid input {
   }
 
   /* ---------------- 提示音 / 震动 ---------------- */
-  function beep(freq, dur, gain) {
-    if (!state.settings.sound) return;
+  function ensureAudio() {
+    if (!state || !state.settings.sound) return null;
     try {
       const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return;
-      if (!audioCtx) audioCtx = new Ctx();
+      if (!Ctx) return null;
+      if (!audioCtx) {
+        audioCtx = new Ctx();
+        masterGain = audioCtx.createGain();
+        if (audioCtx.createDynamicsCompressor) {
+          const comp = audioCtx.createDynamicsCompressor();
+          comp.threshold.value = -14;
+          comp.knee.value = 20;
+          comp.ratio.value = 5;
+          comp.attack.value = 0.004;
+          comp.release.value = 0.2;
+          masterGain.connect(comp);
+          comp.connect(audioCtx.destination);
+        } else {
+          masterGain.connect(audioCtx.destination);
+        }
+      }
       if (audioCtx.state === 'suspended') audioCtx.resume();
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = freq;
-      g.gain.setValueAtTime(0.0001, now);
-      g.gain.exponentialRampToValueAtTime(gain || 0.07, now + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + (dur || 0.14));
+      const vol = Math.max(0, Math.min(100, Number(state.settings.volume) || 0));
+      masterGain.gain.value = Math.pow(vol / 100, 1.5);
+      return audioCtx;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  /* 单个音符：gain 为相对音量（0–1），delay 为相对现在的延迟（秒） */
+  function tone(freq, dur, gain, delay, type) {
+    const ctx = ensureAudio();
+    if (!ctx || !masterGain) return;
+    try {
+      const t0 = ctx.currentTime + (delay || 0);
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq, t0);
+      const peak = Math.max(0.001, gain);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(peak, t0 + 0.015);
+      g.gain.setValueAtTime(peak * 0.82, t0 + dur * 0.55);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
       osc.connect(g);
-      g.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + (dur || 0.14) + 0.03);
+      g.connect(masterGain);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.05);
     } catch (err) { /* 忽略音频错误 */ }
+  }
+
+  /* 各阶段用不同音型：收缩是上扬的两声，放松是下行的两声，一听就能分清 */
+  const SOUND_CUES = {
+    prepare: function () { tone(520, 0.16, 0.42, 0, 'sine'); },
+    contract: function () { tone(659, 0.11, 0.55, 0, 'triangle'); tone(988, 0.2, 0.55, 0.1, 'sine'); },
+    relax: function () { tone(587, 0.11, 0.5, 0, 'sine'); tone(392, 0.28, 0.5, 0.1, 'sine'); },
+    rest: function () { tone(440, 0.14, 0.4, 0, 'sine'); tone(440, 0.14, 0.36, 0.2, 'sine'); },
+    finish: function () { tone(523, 0.16, 0.5, 0, 'sine'); tone(659, 0.16, 0.5, 0.15, 'sine'); tone(784, 0.38, 0.55, 0.3, 'sine'); }
+  };
+
+  function cue(name) {
+    if (!state || !state.settings.sound) return;
+    const fn = SOUND_CUES[name];
+    if (fn) fn();
   }
 
   function vibrate(pattern) {
@@ -1994,7 +2251,7 @@ input, .row input[type="text"], .row input[type="time"], .form-grid input {
     $$('.tab').forEach((t) => t.classList.toggle('is-active', t.dataset.view === name));
     $$('.view').forEach((v) => v.classList.toggle('is-active', v.id === 'view-' + name));
     if (name === 'records') renderRecords();
-    if (name === 'train') renderHeaderStats();
+    if (name === 'train') { renderHeaderStats(); renderPlan(); }
     try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (err) { window.scrollTo(0, 0); }
   }
 
@@ -2046,6 +2303,19 @@ input, .row input[type="text"], .row input[type="time"], .form-grid input {
     $('#chipStreak').textContent = `🔥 连续 ${streak} 天`;
     $('#chipToday').textContent = `今日 ${doneToday} / ${target} 次`;
 
+    const planSt = getPlanState();
+    const chipPlan = $('#chipPlan');
+    if (chipPlan) {
+      if (planSt) {
+        chipPlan.hidden = false;
+        chipPlan.textContent = planSt.finished
+          ? `🎯 ${planSt.total} 天计划已结束`
+          : `📅 计划第 ${planSt.currentDay} / ${planSt.total} 天`;
+      } else {
+        chipPlan.hidden = true;
+      }
+    }
+
     const pct = Math.min(1, doneToday / target);
     const C = 2 * Math.PI * 50;
     const ring = $('#goalRing');
@@ -2075,7 +2345,7 @@ input, .row input[type="text"], .row input[type="time"], .form-grid input {
       return `<button type="button" class="preset-card${active ? ' is-active' : ''}" data-preset="${p.id}" aria-pressed="${active}">
         <span class="preset-main">
           <strong>${escapeHtml(p.name)}<em class="preset-tag">${escapeHtml(p.tag)}</em></strong>
-          <small>${p.contract} 秒收缩 / ${p.relax} 秒放松 · ${p.reps} 次 × ${p.sets} 组</small>
+          <small>${escapeHtml(presetMeta(p))}</small>
         </span>
         <span class="preset-dur">${fmtMinutes(totalSeconds(p))}</span>
       </button>`;
@@ -2087,12 +2357,17 @@ input, .row input[type="text"], .row input[type="time"], .form-grid input {
     const p = currentPreset();
     const playerEl = $('#player');
     playerEl.className = 'card player p-idle';
+    // 清掉跟练时脚本写入的内联缩放，让空闲态的呼吸动画接管
+    const pulseEl = $('#pulse');
+    if (pulseEl) pulseEl.style.transform = '';
+    const haloEl = $('.halo');
+    if (haloEl) { haloEl.style.transform = ''; haloEl.style.opacity = ''; }
     $('#presetTitle').textContent = p.name;
     $('#cdNum').textContent = mmss(totalSeconds(p));
     $('#phaseLabel').textContent = '预计时长';
     $('#phaseTip').textContent = p.desc + ' · 准备好了就点开始。';
     $('#setInfo').textContent = `共 ${p.sets} 组`;
-    $('#repInfo').textContent = `${p.reps} 次 / 组`;
+    $('#repInfo').textContent = repShort(p);
     $('#timeInfo').textContent = '00:00';
     $('#totalBar').style.width = '0%';
     $('#cdRing').style.strokeDashoffset = String(CD_C);
@@ -2101,14 +2376,18 @@ input, .row input[type="text"], .row input[type="time"], .form-grid input {
 
   /* ---------------- 播放器：跟练 ---------------- */
   function buildSteps(p) {
+    const blocks = presetBlocks(p);
     const steps = [];
     if (p.prepare > 0) steps.push({ type: 'prepare', dur: p.prepare * 1000 });
     for (let s = 1; s <= p.sets; s++) {
       if (s > 1) steps.push({ type: 'rest', dur: p.rest * 1000, set: s });
-      for (let r = 1; r <= p.reps; r++) {
-        steps.push({ type: 'contract', dur: p.contract * 1000, set: s, rep: r });
-        steps.push({ type: 'relax', dur: p.relax * 1000, set: s, rep: r });
-      }
+      blocks.forEach((b, bi) => {
+        for (let r = 1; r <= b.reps; r++) {
+          const meta = { set: s, rep: r, repTotal: b.reps, block: bi, blockLabel: b.label || '', blockReps: b.reps, multi: blocks.length > 1 };
+          steps.push(Object.assign({ type: 'contract', dur: b.contract * 1000 }, meta));
+          steps.push(Object.assign({ type: 'relax', dur: b.relax * 1000 }, meta));
+        }
+      });
     }
     return steps;
   }
@@ -2130,11 +2409,17 @@ input, .row input[type="text"], .row input[type="time"], .form-grid input {
       lastTs: performance.now()
     };
     $('#player').classList.remove('is-paused');
+    $('#player').classList.add('is-live');
     enterStep();
     paintPlayer();
     $('#btnPlayLabel').textContent = '暂停';
     session.rafId = requestAnimationFrame(tick);
     toast('开始啦，跟着圆圈一起收、一起放');
+  }
+
+  function repText(step) {
+    if (step.multi) return `${step.blockLabel || '第 ' + (step.block + 1) + ' 段'} ${step.rep} / ${step.blockReps} 次`;
+    return `第 ${step.rep} / ${step.repTotal} 次`;
   }
 
   function enterStep() {
@@ -2143,36 +2428,38 @@ input, .row input[type="text"], .row input[type="time"], .form-grid input {
     playerEl.classList.remove('p-idle', 'p-prepare', 'p-rest', 'p-contract', 'p-relax');
     playerEl.classList.add('p-' + step.type);
 
-    const sets = session.preset.sets;
-    const reps = session.preset.reps;
+    const preset = session.preset;
+    const sets = preset.sets;
+    const fast = step.multi && step.block > 0; // 组合课程里的「快收」段
 
     if (step.type === 'prepare') {
       $('#phaseLabel').textContent = '准备';
       $('#phaseTip').textContent = '坐好或躺好，肩膀放松，先做一次深呼吸。';
       $('#setInfo').textContent = '准备';
-      $('#repInfo').textContent = `共 ${sets} 组 · ${reps} 次 / 组`;
-      beep(520, 0.1, 0.05);
+      $('#repInfo').textContent = repPlanText(preset);
     } else if (step.type === 'contract') {
       $('#phaseLabel').textContent = '收缩';
-      $('#phaseTip').textContent = '像忍住小便一样向上向内收紧，保持呼吸，不要憋气。';
+      $('#phaseTip').textContent = fast
+        ? '快速收紧一下，马上松开，动作轻快，不用憋气。'
+        : '像忍住小便一样向上向内收紧，保持呼吸，不要憋气。';
       $('#setInfo').textContent = `第 ${step.set} / ${sets} 组`;
-      $('#repInfo').textContent = `第 ${step.rep} / ${reps} 次`;
-      beep(740, 0.15, 0.07);
-      vibrate(45);
+      $('#repInfo').textContent = repText(step);
+      vibrate(fast ? 35 : 55);
     } else if (step.type === 'relax') {
       $('#phaseLabel').textContent = '放松';
-      $('#phaseTip').textContent = '慢慢松开，感受盆底肌完全放松下来。';
+      $('#phaseTip').textContent = fast
+        ? '立刻松开，让肌肉完全放松下来。'
+        : '慢慢松开，感受盆底肌完全放松下来。';
       $('#setInfo').textContent = `第 ${step.set} / ${sets} 组`;
-      $('#repInfo').textContent = `第 ${step.rep} / ${reps} 次`;
-      beep(440, 0.15, 0.06);
+      $('#repInfo').textContent = repText(step);
       vibrate(20);
     } else if (step.type === 'rest') {
       $('#phaseLabel').textContent = '组间休息';
       $('#phaseTip').textContent = '深呼吸，放松全身，准备开始下一组。';
       $('#setInfo').textContent = `第 ${step.set} / ${sets} 组`;
       $('#repInfo').textContent = '休息中';
-      beep(560, 0.12, 0.05);
     }
+    cue(step.type);
   }
 
   function tick() {
@@ -2208,6 +2495,26 @@ input, .row input[type="text"], .row input[type="time"], .form-grid input {
     $('#cdRing').style.strokeDashoffset = String(CD_C * (1 - prog));
     $('#totalBar').style.width = Math.min(100, (session.totalElapsed / session.totalMs) * 100).toFixed(2) + '%';
     $('#timeInfo').textContent = mmss(session.totalElapsed / 1000);
+    paintPulse(step.type, prog);
+  }
+
+  /* 按当前阶段的进度逐帧计算圆圈缩放：整个收缩过程缓缓鼓起来，整个放松过程缓缓落回去 */
+  function paintPulse(type, prog) {
+    const pulse = $('#pulse');
+    if (!pulse) return;
+    const halo = $('.halo');
+    const e = easeInOutSine(prog);
+    let s;
+    if (type === 'contract') s = 0.74 + 0.44 * e;                 // 0.74 → 1.18
+    else if (type === 'relax') s = 1.18 - 0.46 * e;                // 1.18 → 0.72
+    else if (type === 'prepare') s = 0.74 + 0.05 * Math.sin(prog * Math.PI * 2);
+    else s = 0.72 + 0.06 * Math.sin(prog * Math.PI * 2);          // 组间休息：轻轻呼吸
+    pulse.style.transform = 'scale(' + s.toFixed(4) + ')';
+    if (halo) {
+      const level = Math.min(1, Math.max(0, (s - 0.72) / 0.46));
+      halo.style.transform = 'scale(' + (0.82 + level * 0.4).toFixed(4) + ')';
+      halo.style.opacity = (0.6 + 0.4 * level).toFixed(3);
+    }
   }
 
   function togglePause() {
@@ -2283,6 +2590,8 @@ input, .row input[type="text"], .row input[type="time"], .form-grid input {
     updateIdlePlayer();
     renderHeaderStats();
     renderRecords();
+    renderPlan();
+    if (natural) cue('finish');
     showFinishModal(rec);
   }
 
@@ -2298,9 +2607,12 @@ input, .row input[type="text"], .row input[type="time"], .form-grid input {
 
     const doneToday = completedByDay()[rec.date] || 0;
     const target = Math.max(1, state.settings.dailyTarget);
-    $('#finishGoal').textContent = doneToday >= target
+    let goalText = doneToday >= target
       ? `今日目标 ${doneToday} / ${target} 已完成 🎉`
       : `今日进度 ${doneToday} / ${target} 次，继续加油`;
+    const planSt = getPlanState();
+    if (planSt && !planSt.finished && planSt.todayDone) goalText += ` · 计划第 ${planSt.currentDay} 天已打卡 ✓`;
+    $('#finishGoal').textContent = goalText;
 
     openModal('#finishModal');
   }
@@ -2439,6 +2751,8 @@ input, .row input[type="text"], .row input[type="time"], .form-grid input {
     $$('#setGender button').forEach((b) => b.classList.toggle('is-active', b.dataset.val === state.profile.gender));
     $('#targetVal').textContent = state.settings.dailyTarget;
     $('#setSound').checked = !!state.settings.sound;
+    $('#setVolume').value = state.settings.volume;
+    $('#volVal').textContent = state.settings.volume + '%';
     $('#setVibrate').checked = !!state.settings.vibrate;
     $('#setReminder').checked = !!state.settings.reminderOn;
     $('#setReminderTime').value = state.settings.reminderTime;
@@ -2475,6 +2789,267 @@ input, .row input[type="text"], .row input[type="time"], .form-grid input {
     openModal('#customModal');
   }
 
+  /* ---------------- 训练计划（30 天 / 90 天） ---------------- */
+  function rep(id, n) { return Array(n).fill(id); }
+
+  const PLAN_DEFS = {
+    '30': {
+      id: '30',
+      name: '30 天 · 入门养成计划',
+      intro: '4 周循序渐进：先找到肌肉，再稳定节奏，最后加上快收与组合，把训练变成习惯。',
+      phases: [
+        { name: '第 1 周 · 适应期', desc: '先学会找到盆底肌，轻轻收、慢慢放，不追求次数。', days: rep('beginner', 7) },
+        { name: '第 2 周 · 建立期', desc: '节奏拉长一点，把「每天练一次」变成习惯。', days: ['basic', 'basic', 'basic', 'basic', 'basic', 'quick', 'basic'] },
+        { name: '第 3 周 · 强化期', desc: '耐力开始加码，隔天穿插一次快收，练练反应。', days: ['advanced', 'quick', 'advanced', 'quick', 'advanced', 'quick', 'advanced'] },
+        { name: '第 4 周 · 巩固期', desc: '慢收和快收组合着来，既持久也敏捷。', days: ['mixed', 'endurance', 'mixed', 'quick', 'mixed', 'endurance', 'mixed'] },
+        { name: '第 29–30 天 · 收尾', desc: '最后两天，轻松巩固，给自己一点掌声。', days: ['endurance', 'mixed'] }
+      ]
+    },
+    '90': {
+      id: '90',
+      name: '90 天 · 系统进阶计划',
+      intro: '3 个月、三个阶段：基础 → 强化 → 巩固，慢收、快收与组合交替，稳稳练满一季。',
+      phases: [
+        {
+          name: '第 1 个月 · 基础期（第 1–30 天）', desc: '从零开始，把动作做对，把每天练一次的习惯养起来。',
+          days: [].concat(
+            rep('beginner', 7), rep('basic', 7),
+            ['basic', 'quick', 'basic', 'quick', 'basic', 'quick', 'basic'],
+            ['advanced', 'advanced', 'quick', 'advanced', 'advanced', 'quick', 'advanced'],
+            ['advanced', 'mixed']
+          )
+        },
+        {
+          name: '第 2 个月 · 强化期（第 31–60 天）', desc: '耐力和快收一起上，逐步增加挑战。',
+          days: [].concat(
+            ['mixed', 'advanced', 'quick', 'mixed', 'advanced', 'quick', 'mixed'],
+            ['endurance', 'mixed', 'quick', 'endurance', 'mixed', 'quick', 'endurance'],
+            ['endurance', 'quick', 'mixed', 'endurance', 'advanced', 'quick', 'mixed'],
+            ['endurance', 'mixed', 'quick', 'endurance', 'mixed', 'advanced', 'mixed'],
+            ['endurance', 'mixed']
+          )
+        },
+        {
+          name: '第 3 个月 · 巩固期（第 61–90 天）', desc: '把练过的内容融进日常，稳定输出。',
+          days: [].concat(
+            ['mixed', 'endurance', 'quick', 'mixed', 'endurance', 'quick', 'mixed'],
+            ['endurance', 'mixed', 'endurance', 'quick', 'mixed', 'endurance', 'mixed'],
+            ['endurance', 'mixed', 'quick', 'endurance', 'mixed', 'endurance', 'quick'],
+            ['mixed', 'endurance', 'mixed', 'quick', 'endurance', 'mixed', 'endurance'],
+            ['mixed', 'endurance']
+          )
+        }
+      ]
+    }
+  };
+
+  const PLAN_CACHE = {};
+
+  function getPlanDef(id) { return PLAN_DEFS[id] || null; }
+
+  function expandPlan(def) {
+    if (PLAN_CACHE[def.id]) return PLAN_CACHE[def.id];
+    const out = [];
+    def.phases.forEach((ph, pi) => {
+      ph.days.forEach((pid) => {
+        out.push({ day: out.length + 1, presetId: pid, phaseIndex: pi, phaseName: ph.name, phaseDesc: ph.desc });
+      });
+    });
+    PLAN_CACHE[def.id] = out;
+    return out;
+  }
+
+  function parseDateKey(key) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key || '');
+    return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
+  }
+
+  function addDays(date, n) {
+    const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    d.setDate(d.getDate() + n);
+    return d;
+  }
+
+  function diffDays(from, to) {
+    const a = new Date(from.getFullYear(), from.getMonth(), from.getDate());
+    const b = new Date(to.getFullYear(), to.getMonth(), to.getDate());
+    return Math.round((b.getTime() - a.getTime()) / 86400000);
+  }
+
+  function getPlanState() {
+    if (!state.plan || !state.plan.id) return null;
+    const def = getPlanDef(state.plan.id);
+    const start = parseDateKey(state.plan.startDate);
+    if (!def || !start) return null;
+
+    const days = expandPlan(def);
+    const perDay = completedByDay();
+    days.forEach((d) => {
+      d.key = dateKey(addDays(start, d.day - 1));
+      d.done = (perDay[d.key] || 0) >= 1;
+    });
+
+    const total = days.length;
+    const dayIdx = diffDays(start, new Date()) + 1;
+    const finished = dayIdx > total;
+    const currentDay = Math.min(Math.max(dayIdx, 1), total);
+    const todayTask = dayIdx >= 1 && dayIdx <= total ? days[dayIdx - 1] : null;
+    return {
+      def, days, total, dayIdx, finished, currentDay, todayTask,
+      doneCount: days.filter((d) => d.done).length,
+      todayDone: !!(todayTask && todayTask.done)
+    };
+  }
+
+  function planCellHtml(d, dayIdx) {
+    const cls = ['plan-cell'];
+    if (d.done) cls.push('is-done');
+    if (d.day === dayIdx) cls.push('is-today');
+    else if (d.day < dayIdx && !d.done) cls.push('is-missed');
+    else if (d.day > dayIdx) cls.push('is-todo');
+    const p = getPreset(d.presetId);
+    const title = `第 ${d.day} 天 · ${p.name}${d.done ? ' · 已完成' : ''}`;
+    return `<span class="${cls.join(' ')}" title="${escapeHtml(title)}">${d.day}</span>`;
+  }
+
+  function renderPlan() {
+    const body = $('#planBody');
+    if (!body) return;
+    const st = getPlanState();
+
+    $$('#planTabs button').forEach((b) => b.classList.toggle('is-active', !!st && b.dataset.plan === st.def.id));
+
+    if (!st) {
+      $('#planTitle').textContent = '30 天 / 90 天计划';
+      body.innerHTML = `
+        <p class="muted small plan-intro-text">选一个计划，每天跟着「今日任务」练一次就好。当天完成任意一次训练就算打卡，中间漏了一天也没关系，接着往下练就行。</p>
+        <div class="plan-options">
+          <button type="button" class="plan-opt" data-start="30">
+            <strong>30 天 · 入门养成计划</strong>
+            <span>4 周循序渐进：适应 → 建立 → 强化 → 巩固，适合第一次练或者想先养成习惯。</span>
+            <em>开始 30 天计划 →</em>
+          </button>
+          <button type="button" class="plan-opt" data-start="90">
+            <strong>90 天 · 系统进阶计划</strong>
+            <span>3 个月三个阶段：基础期 → 强化期 → 巩固期，慢收、快收、组合交替着练。</span>
+            <em>开始 90 天计划 →</em>
+          </button>
+        </div>`;
+      return;
+    }
+
+    const { def, days, total, dayIdx, currentDay, finished, doneCount, todayTask, todayDone } = st;
+    $('#planTitle').textContent = def.name;
+
+    const pct = Math.round((doneCount / total) * 100);
+    const grid = days.map((d) => planCellHtml(d, finished ? -1 : dayIdx)).join('');
+
+    let head = '';
+    if (finished) {
+      const allDone = doneCount >= total;
+      head = `<div class="plan-done">
+          <div>
+            <strong>${allDone ? '🎉 计划完成啦，太了不起了！' : '这一轮计划结束啦'}</strong>
+            <small>${allDone ? `整整 ${total} 天全部打卡完成，盆底肌会记得这份坚持。` : `${total} 天里完成了 ${doneCount} 天，已经很棒了，想继续可以再来一轮。`}</small>
+          </div>
+          <button type="button" class="btn primary" data-restart="1">再来一轮</button>
+        </div>`;
+    } else {
+      const p = getPreset(todayTask.presetId);
+      head = `<div class="plan-progress">
+          <div class="plan-progress-top">
+            <strong>第 <b>${currentDay}</b> / ${total} 天</strong>
+            <span class="muted small">已完成 ${doneCount} 天${todayDone ? ' · 今日已打卡 ✓' : ' · 今日待打卡'}</span>
+          </div>
+          <div class="bar"><div class="bar-fg" style="width:${pct}%"></div></div>
+        </div>
+        <div class="plan-today${todayDone ? ' is-done' : ''}">
+          <div class="plan-today-text">
+            <span class="eyebrow">今日任务${todayDone ? ' · 已完成' : ''}</span>
+            <strong>${escapeHtml(p.name)}</strong>
+            <small>${escapeHtml(presetMeta(p))} · 约 ${fmtMinutes(totalSeconds(p))}</small>
+          </div>
+          <button type="button" class="btn ${todayDone ? 'soft' : 'primary'}" data-today="1">${todayDone ? '再练一次' : '开始今日任务'}</button>
+        </div>
+        <p class="plan-phase muted small">${escapeHtml(todayTask.phaseName)}：${escapeHtml(todayTask.phaseDesc)}</p>`;
+    }
+
+    body.innerHTML = `${head}
+      <div class="plan-grid" aria-label="计划日历">${grid}</div>
+      <div class="plan-foot">
+        <span class="muted small">当天完成任意一次训练即算打卡 · 橙框是漏掉的天</span>
+        <span class="plan-foot-actions">
+          <button type="button" class="link-btn" data-restart="1">重新开始</button>
+          <button type="button" class="link-btn" data-quit="1">结束计划</button>
+        </span>
+      </div>`;
+  }
+
+  function startPlan(id) {
+    const def = getPlanDef(id);
+    if (!def) return;
+    state.plan = { id: def.id, startDate: dateKey(new Date()) };
+    const first = expandPlan(def)[0];
+    if (first && !session) {
+      state.activePresetId = first.presetId;
+      renderPresets();
+      updateIdlePlayer();
+    }
+    save();
+    renderPlan();
+    renderHeaderStats();
+    toast(`已开始「${def.name}」，今天是第 1 天`);
+  }
+
+  async function requestStartPlan(id) {
+    const cur = getPlanState();
+    if (cur) {
+      const same = cur.def.id === id;
+      const ok = await confirmDialog({
+        title: same ? '重新开始这一轮？' : '切换训练计划？',
+        text: `当前「${cur.def.name}」的打卡进度会从头开始（已经练过的训练记录会保留）。`,
+        okText: same ? '重新开始' : '切换计划'
+      });
+      if (!ok) return;
+    }
+    startPlan(id);
+  }
+
+  async function startPlanToday() {
+    const st = getPlanState();
+    if (!st || !st.todayTask) return;
+    const pid = st.todayTask.presetId;
+    if (session) {
+      const ok = await confirmDialog({
+        title: '重新开始今日任务？',
+        text: '当前训练还在进行中，会结束本次训练，这段练习不会计入记录。',
+        okText: '重新开始',
+        danger: true
+      });
+      if (!ok) return;
+      abortSession();
+    }
+    if (state.activePresetId !== pid) {
+      state.activePresetId = pid;
+      save();
+      renderPresets();
+    }
+    updateIdlePlayer();
+    startSession();
+    const player = $('#player');
+    if (player && player.scrollIntoView) {
+      try { player.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) { player.scrollIntoView(); }
+    }
+  }
+
+  function quitPlan() {
+    state.plan = { id: null, startDate: '' };
+    save();
+    renderPlan();
+    renderHeaderStats();
+    toast('已结束当前计划，训练记录都还在');
+  }
+
   /* ---------------- 提醒 ---------------- */
   function checkReminder() {
     if (!state || !state.settings.reminderOn) return;
@@ -2505,8 +3080,37 @@ input, .row input[type="text"], .row input[type="time"], .form-grid input {
 
   /* ---------------- 事件绑定 ---------------- */
   function bindEvents() {
+    // 第一次触摸/点击时就解锁音频，手机上提示音才能立刻响
+    document.addEventListener('pointerdown', function unlockAudio() {
+      if (state && state.settings.sound) ensureAudio();
+      document.removeEventListener('pointerdown', unlockAudio);
+    });
+
     // 导航
     $$('.tab').forEach((t) => t.addEventListener('click', () => switchView(t.dataset.view)));
+
+    // 训练计划
+    $('#planCard').addEventListener('click', async (e) => {
+      const tab = e.target.closest('#planTabs button');
+      if (tab) { requestStartPlan(tab.dataset.plan); return; }
+      const opt = e.target.closest('[data-start]');
+      if (opt) { requestStartPlan(opt.dataset.start); return; }
+      if (e.target.closest('[data-today]')) { startPlanToday(); return; }
+      if (e.target.closest('[data-restart]')) {
+        const st = getPlanState();
+        if (st) requestStartPlan(st.def.id);
+        return;
+      }
+      if (e.target.closest('[data-quit]')) {
+        const ok = await confirmDialog({
+          title: '结束当前计划？',
+          text: '计划进度会停止（训练记录仍会保留），之后可以随时重新开始。',
+          okText: '结束计划',
+          danger: true
+        });
+        if (ok) quitPlan();
+      }
+    });
 
     // 课程选择
     $('#presetList').addEventListener('click', async (e) => {
@@ -2658,7 +3262,20 @@ input, .row input[type="text"], .row input[type="time"], .form-grid input {
     $('#setSound').addEventListener('change', (e) => {
       state.settings.sound = e.target.checked;
       save();
-      if (state.settings.sound) beep(660, 0.12, 0.06);
+      if (state.settings.sound) cue('contract');
+    });
+    $('#setVolume').addEventListener('input', (e) => {
+      state.settings.volume = clampInt(e.target.value, 0, 100, 80);
+      $('#volVal').textContent = state.settings.volume + '%';
+      save();
+    });
+    $('#setVolume').addEventListener('change', () => { cue('contract'); });
+    $('#btnTestSound').addEventListener('click', () => {
+      if (!state.settings.sound) {
+        toast('提示音现在是关着的，先打开上面的开关哦');
+        return;
+      }
+      cue('contract');
     });
     $('#setVibrate').addEventListener('change', (e) => {
       state.settings.vibrate = e.target.checked;
@@ -2730,6 +3347,7 @@ input, .row input[type="text"], .row input[type="time"], .form-grid input {
         updateIdlePlayer();
         renderHeaderStats();
         renderRecords();
+        renderPlan();
         toast(`已导入 ${state.history.length} 条记录`);
       } catch (err) {
         console.error(err);
@@ -2756,6 +3374,7 @@ input, .row input[type="text"], .row input[type="time"], .form-grid input {
       updateIdlePlayer();
       renderHeaderStats();
       renderRecords();
+      renderPlan();
       toast('数据已清空');
     });
 
@@ -2803,6 +3422,7 @@ input, .row input[type="text"], .row input[type="time"], .form-grid input {
     renderHeaderStats();
     renderRecords();
     updateIdlePlayer();
+    renderPlan();
     bindEvents();
 
     if (!remindTimer) remindTimer = setInterval(checkReminder, 20000);
